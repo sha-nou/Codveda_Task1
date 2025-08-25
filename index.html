@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Products CRUD</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Products </h1>
+  
+  <input id="name" placeholder="Product Name">
+  <input id="price" placeholder="Price" type="number">
+  <button onclick="createProduct()">Add Product</button>
+  
+  <ul id="products"></ul>
+  
+  <script>
+    const API_URL = 'http://localhost:3000/api/products';
+
+    async function fetchProducts() {
+      const res = await fetch(API_URL);
+      const products = await res.json();
+      const list = document.getElementById('products');
+      list.innerHTML = '';
+      products.forEach(p => {
+        const li = document.createElement('li');
+        li.textContent = `${p.name} - $${p.price} `;
+        li.innerHTML += `<button onclick="deleteProduct(${p.id})">Delete</button>`;
+        list.appendChild(li);
+      });
+    }
+
+    async function createProduct() {
+      const name = document.getElementById('name').value;
+      const price = parseFloat(document.getElementById('price').value);
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name, price })
+      });
+      document.getElementById('name').value = '';
+      document.getElementById('price').value = '';
+      fetchProducts();
+    }
+
+    async function deleteProduct(id) {
+      await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+      fetchProducts();
+    }
+
+    fetchProducts();
+  </script>
+</body>
+</html>
